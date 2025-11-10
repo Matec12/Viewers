@@ -32,7 +32,7 @@ export default function initWADOImageLoader(
       const acceptHeader = utils.generateAcceptHeader(
         sourceConfig.acceptHeader,
         sourceConfig.requestTransferSyntaxUID,
-        sourceConfig.omitQuotationForMultipartRequest
+        sourceConfig.omitQuotationForMultipartRequest,true
       );
 
       const xhrRequestHeaders = {

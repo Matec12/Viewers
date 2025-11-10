@@ -1,27 +1,30 @@
 const generateAcceptHeader = (
   configAcceptHeader = [],
   requestTransferSyntaxUID = '*', //default to accept all transfer syntax
-  omitQuotationForMultipartRequest = false
+  omitQuotationForMultipartRequest = false,
+  isFrame = false
 ): string[] => {
   //if acceptedHeader is passed by config use it as it.
+
+  if (!isFrame) {
+    return [''];
+  }
+
   if (configAcceptHeader.length > 0) {
     return configAcceptHeader;
   }
 
-  let acceptHeader = ['multipart/related'];
-  let hasTransferSyntax = false;
+  let acceptHeader = [];
+  acceptHeader.push('multipart/related');
   if (requestTransferSyntaxUID && typeForTS[requestTransferSyntaxUID]) {
     const type = typeForTS[requestTransferSyntaxUID];
     acceptHeader.push('type=' + type);
     acceptHeader.push('transfer-syntax=' + requestTransferSyntaxUID);
-    hasTransferSyntax = true;
   } else {
     acceptHeader.push('type=application/octet-stream');
   }
 
-  if (!hasTransferSyntax) {
-    acceptHeader.push('transfer-syntax=*');
-  }
+  acceptHeader.push('transfer-syntax= *');
 
   if (!omitQuotationForMultipartRequest) {
     //need to add quotation for each mime type of each accept entry

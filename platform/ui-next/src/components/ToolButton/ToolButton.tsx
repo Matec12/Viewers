@@ -4,6 +4,12 @@ import { Icons } from '../Icons';
 import { Button } from '../Button';
 import { cn } from '../../lib/utils';
 import { useIconPresentation } from '../../contextProviders/IconPresentationProvider';
+import {
+  ToolbarLabel,
+  labelledButtonClasses,
+  labelledIconClasses,
+  useToolbarLabel,
+} from './ToolbarLabels';
 
 const baseClasses = '!rounded-lg inline-flex items-center justify-center';
 const defaultClasses = 'bg-transparent text-foreground/80 hover:bg-background hover:text-highlight';
@@ -11,6 +17,8 @@ const activeClasses = 'bg-highlight text-background hover:!bg-highlight/80';
 const toggledClasses = 'bg-transparent text-highlight hover:bg-muted';
 const disabledClasses =
   'text-foreground hover:bg-muted hover:text-highlight opacity-40 cursor-not-allowed';
+// RadSync: with labels on, the active tool is shown in the highlight colour on a soft tile.
+const labelledActiveClasses = 'bg-highlight/15 text-highlight hover:bg-highlight/25';
 
 const sizeClasses = {
   default: {
@@ -62,11 +70,21 @@ function ToolButton(props: ToolButtonProps) {
 
   const { className: iconClassName } = useIconPresentation();
   const { buttonSizeClass, iconSizeClass } = sizeClasses[size] || sizeClasses.default;
+  const shownLabel = useToolbarLabel(id, label);
 
   const buttonClasses = cn(
     baseClasses,
     buttonSizeClass,
-    disabled ? disabledClasses : isActive ? activeClasses : isToggled ? toggledClasses : defaultClasses,
+    disabled
+      ? disabledClasses
+      : isActive
+        ? shownLabel
+          ? labelledActiveClasses
+          : activeClasses
+        : isToggled
+          ? toggledClasses
+          : defaultClasses,
+    shownLabel && labelledButtonClasses,
     className
   );
 
@@ -106,9 +124,10 @@ function ToolButton(props: ToolButtonProps) {
             {children || (
               <Icons.ByName
                 name={icon}
-                className={iconClassName || iconSizeClass}
+                className={shownLabel ? labelledIconClasses : iconClassName || iconSizeClass}
               />
             )}
+            {shownLabel && <ToolbarLabel text={shownLabel} />}
           </Button>
         </span>
       </TooltipTrigger>

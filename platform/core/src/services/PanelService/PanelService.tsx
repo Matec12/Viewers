@@ -7,6 +7,8 @@ import { ExtensionManager } from '../../extensions';
 export const EVENTS = {
   PANELS_CHANGED: 'event::panelService:panelsChanged',
   ACTIVATE_PANEL: 'event::panelService:activatePanel',
+  // RadSync: ask the viewer layout to open/close a side panel.
+  TOGGLE_SIDE_PANEL: 'event::panelService:toggleSidePanel',
 };
 
 type PanelData = {
@@ -190,6 +192,11 @@ export default class PanelService extends PubSubService {
    * @param panelId the panel's id
    * @param forceActive optional flag indicating if the panel should be forced to be activated or not
    */
+  /** RadSync: open the panel on `position` if it is closed, close it if open. */
+  public toggleSidePanel(position: PanelPosition | 'left' | 'right'): void {
+    this._broadcastEvent(EVENTS.TOGGLE_SIDE_PANEL, { position });
+  }
+
   public activatePanel(panelId: string, forceActive = false): void {
     this._broadcastEvent(EVENTS.ACTIVATE_PANEL, { panelId, forceActive });
   }

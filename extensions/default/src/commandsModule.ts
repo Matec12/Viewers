@@ -686,6 +686,44 @@ const commandsModule = ({
       }
     },
 
+    /**
+     * RadSync: show/hide the text in the viewport corners (patient, series,
+     * W/L, slice). Unlike `toggleOverlays`, this sets a class on <body>, so it
+     * also applies to viewports created afterwards (layout or series changes).
+     */
+    toggleViewportOverlays: () => {
+      const STYLE_ID = 'radsync-hide-overlays-style';
+      if (!document.getElementById(STYLE_ID)) {
+        const style = document.createElement('style');
+        style.id = STYLE_ID;
+        style.textContent = 'body.radsync-hide-overlays .viewport-overlay { display: none; }';
+        document.head.appendChild(style);
+      }
+      document.body.classList.toggle('radsync-hide-overlays');
+    },
+
+    /** RadSync: full screen for the whole viewer (the portal iframe must allow it). */
+    toggleFullscreen: async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {
+        servicesManager.services.uiNotificationService?.show({
+          title: 'Full screen',
+          message: 'Full screen is not available in this window.',
+          type: 'warning',
+        });
+      }
+    },
+
+    /** RadSync: open or close a side panel (the series thumbnails are on the left). */
+    toggleSidePanel: ({ side = 'left' }: { side?: 'left' | 'right' } = {}) => {
+      servicesManager.services.panelService.toggleSidePanel(side);
+    },
+
     scrollActiveThumbnailIntoView: () => {
       const { activeViewportId, viewports } = viewportGridService.getState();
 
@@ -895,6 +933,9 @@ const commandsModule = ({
     openDICOMTagViewer: actions.openDICOMTagViewer,
     updateViewportDisplaySet: actions.updateViewportDisplaySet,
     scrollActiveThumbnailIntoView: actions.scrollActiveThumbnailIntoView,
+    toggleViewportOverlays: actions.toggleViewportOverlays,
+    toggleFullscreen: actions.toggleFullscreen,
+    toggleSidePanel: actions.toggleSidePanel,
     addDisplaySetAsLayer: actions.addDisplaySetAsLayer,
     removeDisplaySetLayer: actions.removeDisplaySetLayer,
     createStoreFunction: actions.createStoreFunction,

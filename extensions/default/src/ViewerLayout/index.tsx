@@ -127,6 +127,25 @@ function ViewerLayout({
     };
   };
 
+  // RadSync: the toolbar's Thumbnails button (`toggleSidePanel` command).
+  useEffect(() => {
+    const { unsubscribe } = panelService.subscribe(
+      panelService.EVENTS.TOGGLE_SIDE_PANEL,
+      ({ position }) => {
+        const [closed, panel] =
+          position === 'right'
+            ? [rightPanelClosedState, rightPanelProps]
+            : [leftPanelClosedState, leftPanelProps];
+        if (closed) {
+          panel.onOpen();
+        } else {
+          panel.onClose();
+        }
+      }
+    );
+    return () => unsubscribe();
+  }, [panelService, leftPanelClosedState, rightPanelClosedState, leftPanelProps, rightPanelProps]);
+
   useEffect(() => {
     const { unsubscribe } = panelService.subscribe(
       panelService.EVENTS.PANELS_CHANGED,
@@ -149,8 +168,10 @@ function ViewerLayout({
 
   const viewportComponents = viewports.map(getViewportComponentData);
 
+  // RadSync: the header height depends on toolbar labels, so the viewer fills
+  // whatever is left instead of assuming a 52px header.
   return (
-    <div>
+    <div className="flex h-screen flex-col">
       <ViewerHeader
         hotkeysManager={hotkeysManager}
         extensionManager={extensionManager}
@@ -158,8 +179,7 @@ function ViewerLayout({
         appConfig={appConfig}
       />
       <div
-        className="relative flex w-full flex-row flex-nowrap items-stretch overflow-hidden bg-background"
-        style={{ height: 'calc(100vh - 52px)' }}
+        className="relative flex min-h-0 w-full flex-1 flex-row flex-nowrap items-stretch overflow-hidden bg-background"
       >
         <React.Fragment>
           {showLoadingIndicator && <LoadingIndicatorProgress className="h-full w-full bg-background" />}

@@ -9,6 +9,7 @@ import {
 } from '../DropdownMenu';
 import { cn } from '../../lib/utils';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../Tooltip';
+import { useToolbarLabelsEnabled } from './ToolbarLabels';
 
 /**
  * ToolButtonList Component
@@ -21,10 +22,12 @@ interface ToolButtonListProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const ToolButtonList = React.forwardRef<HTMLDivElement, ToolButtonListProps>(
   ({ className, children, ...props }, ref) => {
+    // RadSync: with labels the tile is taller; keep the chevron level with the icon.
+    const labelled = useToolbarLabelsEnabled();
     return (
       <div
         ref={ref}
-        className={cn('flex items-center', className)}
+        className={cn('flex', labelled ? 'items-start' : 'items-center', className)}
         {...props}
       >
         {children}
@@ -90,7 +93,9 @@ interface ToolButtonListDropDownProps {
 }
 
 const ToolButtonListDropDown = React.forwardRef<HTMLDivElement, ToolButtonListDropDownProps>(
-  ({ children, className, ...props }, ref) => (
+  ({ children, className, ...props }, ref) => {
+    const labelled = useToolbarLabelsEnabled();
+    return (
     <DropdownMenu {...props}>
       <DropdownMenuTrigger asChild>
         <Button
@@ -101,6 +106,7 @@ const ToolButtonListDropDown = React.forwardRef<HTMLDivElement, ToolButtonListDr
             'inline-flex h-10 w-5 items-center justify-center',
             '!rounded-tr-lg !rounded-br-lg !rounded-tl-none !rounded-bl-none',
             'bg-transparent',
+            labelled && 'mt-0.5 h-8',
             className
           )}
         >
@@ -119,7 +125,8 @@ const ToolButtonListDropDown = React.forwardRef<HTMLDivElement, ToolButtonListDr
         {children}
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+    );
+  }
 );
 ToolButtonListDropDown.displayName = 'ToolButtonListDropDown';
 
@@ -188,13 +195,16 @@ ToolButtonListItem.displayName = 'ToolButtonListItem';
 const ToolButtonListDivider = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
-    ref={ref}
-    className={cn('bg-primary h-5 w-px self-center', className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const labelled = useToolbarLabelsEnabled();
+  return (
+    <div
+      ref={ref}
+      className={cn('bg-primary h-5 w-px', labelled ? 'mt-2 self-start' : 'self-center', className)}
+      {...props}
+    />
+  );
+});
 ToolButtonListDivider.displayName = 'ToolButtonListDivider';
 
 export {

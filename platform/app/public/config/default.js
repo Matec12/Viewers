@@ -43,12 +43,263 @@ window.config = {
   investigationalUseDialog: {
     option: 'never',
   },
+  /**
+   * Text under each main-toolbar icon, like a desktop PACS. Keys are toolbar
+   * button ids; a button not listed here shows its own (longer) label, which
+   * is also always the hover tooltip. Set to `false` for OHIF's icon-only bar.
+   */
+  toolbarLabels: {
+    WindowLevel: 'W/L',
+    'rotate-right': 'Rotate',
+    flipHorizontal: 'Flip',
+    Magnify: 'Magnify',
+    StackScroll: 'Scroll',
+    ImageSliceSync: 'Sync',
+    ReferenceLines: 'Ref lines',
+    TagBrowser: 'DICOM',
+    Crosshairs: 'Crosshair',
+    Reset: 'Reset',
+    InfoLayer: 'Info',
+    VOISync: 'W/L sync',
+    'HP-default': 'Hanging',
+    Fullscreen: 'Maximize',
+    Thumbnails: 'Series',
+    // shown when picked from the Measure dropdown
+    Bidirectional: 'Bidirect.',
+    ArrowAnnotate: 'Arrow',
+    EllipticalROI: 'Ellipse',
+    RectangleROI: 'Rectangle',
+    PlanarFreehandROI: 'Freehand',
+    SplineROI: 'Spline',
+    LivewireContour: 'Livewire',
+    CobbAngle: 'Cobb',
+    // shown when picked from the More dropdown
+    invert: 'Invert',
+    Capture: 'Capture',
+    TrackballRotate: '3D rotate',
+    ImageOverlayViewer: 'Overlay',
+    CalibrationLine: 'Calibrate',
+    AdvancedMagnify: 'Mag probe',
+    WindowLevelRegion: 'W/L region',
+  },
   // ---------------------------------------------------------------------------
   routerBasename: null,
   // whiteLabeling: {},
   extensions: [],
   modes: [],
-  customizationService: {},
+  /**
+   * RadSync toolbar: the tools doctors use most sit on the bar instead of in
+   * OHIF's "More tools" menu, plus a one-click MPR button. These edit the
+   * cornerstone extension's own toolbar definitions, so OHIF's buttons and
+   * their behaviour are unchanged; only where they appear moves.
+   */
+  customizationService: {
+    global: {
+      'cornerstone.toolbarButtons': {
+        $push: [
+          {
+            id: 'InfoLayer',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'launch-info',
+              label: 'Info layer',
+              tooltip: 'Show or hide the text in the image corners',
+              commands: 'toggleViewportOverlays',
+              evaluate: 'evaluate.action',
+            },
+          },
+          {
+            id: 'VOISync',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'viewport-window-level',
+              label: 'W/L sync',
+              tooltip: 'Apply window/level changes to every viewport of the same modality',
+              commands: { commandName: 'toggleSynchronizer', commandOptions: { type: 'voi' } },
+              evaluate: [
+                'evaluate.cornerstone.synchronizer',
+                { name: 'evaluate.viewport.supported', unsupportedViewportTypes: ['video', 'volume3d'] },
+              ],
+            },
+          },
+          {
+            id: 'Fullscreen',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'icon-tool-expand',
+              label: 'Full screen',
+              tooltip: 'Full screen (Esc to leave)',
+              commands: 'toggleFullscreen',
+              evaluate: 'evaluate.action',
+            },
+          },
+          {
+            id: 'Thumbnails',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'tab-studies',
+              label: 'Series thumbnails',
+              tooltip: 'Show or hide the series panel',
+              commands: { commandName: 'toggleSidePanel', commandOptions: { side: 'left' } },
+              evaluate: 'evaluate.action',
+            },
+          },
+          { id: 'HangingProtocols', uiType: 'ohif.toolButtonList', props: { buttonSection: true } },
+          {
+            id: 'HP-default',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-common-1x2',
+              label: 'Default',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: 'default' } },
+              evaluate: 'evaluate.action',
+            },
+          },
+          {
+            id: 'HP-mpr',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-mpr',
+              label: 'MPR',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: 'mpr' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-3d-four-up',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-3d-four-up',
+              label: '3D four up',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: '3d-four-up' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-3d-main',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-3d-main',
+              label: '3D main',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: '3d-main' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-axial-primary',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-axial-primary',
+              label: 'Axial primary',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: 'axial-primary' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-3d-only',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-3d-only',
+              label: '3D only',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: '3d-only' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-3d-primary',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-advanced-3d-primary',
+              label: '3D primary',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: '3d-primary' } },
+              evaluate: { name: 'evaluate.displaySetIsReconstructable', disabledText: 'Needs a series that can be reconstructed' },
+            },
+          },
+          {
+            id: 'HP-frame-view',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'layout-common-2x2',
+              label: 'Frame view',
+              commands: { commandName: 'setHangingProtocol', commandOptions: { protocolId: 'frame-view' } },
+              evaluate: 'evaluate.action',
+            },
+          },
+          {
+            id: 'MPR',
+            uiType: 'ohif.toolButton',
+            props: {
+              icon: 'icon-mpr',
+              label: 'MPR',
+              tooltip: 'Axial, sagittal and coronal views (click again to go back)',
+              commands: {
+                commandName: 'toggleHangingProtocol',
+                commandOptions: { protocolId: 'mpr' },
+              },
+              evaluate: {
+                name: 'evaluate.displaySetIsReconstructable',
+                disabledText: 'This series cannot be shown in MPR',
+              },
+            },
+          },
+        ],
+      },
+      'cornerstone.toolbarSections': {
+        primary: {
+          $set: [
+            'WindowLevel',
+            'Pan',
+            'Zoom',
+            'MeasurementTools',
+            'rotate-right',
+            'flipHorizontal',
+            'Magnify',
+            'StackScroll',
+            'HangingProtocols',
+            'ImageSliceSync',
+            'VOISync',
+            'ReferenceLines',
+            'InfoLayer',
+            'Cine',
+            'Layout',
+            'Thumbnails',
+            'Fullscreen',
+            'Reset',
+            'MPR',
+            'Crosshairs',
+            'TagBrowser',
+            'MoreTools',
+          ],
+        },
+        HangingProtocols: {
+          $set: [
+            'HP-default',
+            'HP-mpr',
+            'HP-3d-four-up',
+            'HP-3d-main',
+            'HP-axial-primary',
+            'HP-3d-only',
+            'HP-3d-primary',
+            'HP-frame-view',
+          ],
+        },
+        MeasurementTools: { $push: ['Angle', 'CobbAngle', 'Probe'] },
+        MoreTools: {
+          $set: [
+            'invert',
+            'Capture',
+            'TrackballRotate',
+            'ImageOverlayViewer',
+            'CalibrationLine',
+            'AdvancedMagnify',
+            'WindowLevelRegion',
+            'UltrasoundDirectionalTool',
+            'SegmentLabelTool',
+          ],
+        },
+      },
+    },
+  },
 
   // --- URL-driven customizations (?customization=) ----------------------------
   // OFF by default. To allow loading customization data files from the URL, set

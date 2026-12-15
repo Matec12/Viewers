@@ -4,6 +4,12 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '../Tooltip';
 import { Button } from '../Button';
 import { cn } from '../../lib/utils';
 import { Icons } from '../Icons';
+import {
+  ToolbarLabel,
+  labelledButtonClasses,
+  labelledIconClasses,
+  useToolbarLabel,
+} from '../ToolButton/ToolbarLabels';
 import * as PropTypes from 'prop-types';
 
 // Types
@@ -123,6 +129,7 @@ const Trigger = ({
   disabledText,
 }: TriggerProps) => {
   const { isOpen } = useLayoutSelector();
+  const shownLabel = useToolbarLabel('Layout', 'Layout');
 
   const hasTooltip = tooltip || (disabled && disabledText);
 
@@ -135,6 +142,7 @@ const Trigger = ({
           : isOpen
             ? 'bg-background text-foreground/80'
             : 'text-foreground/80 hover:bg-background hover:text-highlight bg-transparent',
+        shownLabel && labelledButtonClasses,
         className
       )}
       variant="ghost"
@@ -144,8 +152,9 @@ const Trigger = ({
     >
       <Icons.ByName
         name="tool-layout"
-        className="h-7 w-7"
+        className={shownLabel ? labelledIconClasses : 'h-7 w-7'}
       />
+      {shownLabel && <ToolbarLabel text={shownLabel} />}
     </Button>
   );
 

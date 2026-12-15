@@ -182,6 +182,8 @@ declare global {
         option: 'always' | 'never' | 'configure';
         days?: number;
       };
+      /** RadSync: labels under the main toolbar icons; an object maps button ids to short names. */
+      toolbarLabels?: boolean | Record<string, string>;
       groupEnabledModesFirst?: boolean;
       measurementTrackingMode?: 'standard' | 'simplified' | 'none';
       disableConfirmationPrompts?: boolean;

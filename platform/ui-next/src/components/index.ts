@@ -139,6 +139,9 @@ import {
   ToolButtonListDropDown,
   ToolButtonListItem,
   ToolButtonListDivider,
+  ToolbarLabelsProvider,
+  ToolbarLabel,
+  useToolbarLabel,
 } from './ToolButton';
 import { LayoutSelector } from './LayoutSelector';
 import { ToolSettings } from './OHIFToolSettings';
@@ -291,6 +294,9 @@ export {
   ToolButtonListDropDown,
   ToolButtonListItem,
   ToolButtonListDivider,
+  ToolbarLabelsProvider,
+  ToolbarLabel,
+  useToolbarLabel,
   InputDialog,
   PresetDialog,
   Modal,

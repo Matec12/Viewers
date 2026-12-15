@@ -104,6 +104,7 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
       isReturnEnabled={!!appConfig.showStudyList}
       onClickReturnButton={onClickReturnButton}
       WhiteLabeling={appConfig.whiteLabeling}
+      toolbarLabels={appConfig.toolbarLabels}
       Secondary={<Toolbar buttonSection="secondary" />}
       PatientInfo={
         appConfig.showPatientInfo !== PatientInfoVisibility.DISABLED && (
@@ -138,7 +139,13 @@ function ViewerHeader({ appConfig }: withAppTypes<{ appConfig: AppTypes.Config }
         </div>
       }
     >
-      <div className="relative flex justify-center gap-[4px]">
+      <div
+        className={
+          appConfig.toolbarLabels
+            ? 'relative flex items-start'
+            : 'relative flex justify-center gap-[4px]'
+        }
+      >
         <Toolbar buttonSection="primary" />
       </div>
     </Header>

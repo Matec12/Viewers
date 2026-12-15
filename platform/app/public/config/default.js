@@ -3,7 +3,20 @@
 window.config = {
   name: 'config/default.js',
   routerBasename: null,
-  // whiteLabeling: {},
+  /**
+   * No logo in the viewer header.
+   *
+   * The viewer only ever opens inside the portal, whose own bar above it
+   * already carries the RadSync logo and the back button — a second logo here
+   * just repeats it. The header renders `createLogoComponentFn() || <OHIFLogo />`,
+   * so this must return an element that renders nothing: returning `null`
+   * would bring the OHIF logo straight back.
+   */
+  whiteLabeling: {
+    createLogoComponentFn: function (React) {
+      return React.createElement('span', { 'aria-hidden': true });
+    },
+  },
   extensions: [],
   modes: [],
   customizationService: {},

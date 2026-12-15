@@ -1,7 +1,7 @@
 {
-  "name": "OHIF Viewer",
+  "name": "RadSync Viewer",
   "short_name": "Viewer",
-  "description": "OHIF Viewer",
+  "description": "RadSync DICOM viewer",
   "dir": "auto",
   "lang": "en-US",
   "orientation": "any",

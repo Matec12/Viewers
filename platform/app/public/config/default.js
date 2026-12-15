@@ -17,6 +17,16 @@ window.config = {
       return React.createElement('span', { 'aria-hidden': true });
     },
   },
+  /**
+   * OHIF's "for investigational use only" banner, which it shows once per
+   * browser session unless told otherwise. It names OHIF, not RadSync, and
+   * appeared over every first study a doctor opened. Removing it does not
+   * change the regulatory position — that rests with how RadSync is used and
+   * cleared, not with this notice.
+   */
+  investigationalUseDialog: {
+    option: 'never',
+  },
   extensions: [],
   modes: [],
   customizationService: {},

@@ -382,6 +382,31 @@ window.config = {
         omitQuotationForMultipartRequest: true,
       },
     },
+    {
+      // RACDS DICOM server, opened at /viewer/racds?StudyInstanceUIDs=...&token=...
+      // OHIF routes /viewer/<sourceName> to the matching source; plain /viewer
+      // uses defaultDataSourceName. The portal links to `racds` by this name.
+      namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',
+      sourceName: 'racds',
+      configuration: {
+        friendlyName: 'RACDS DICOM server',
+        name: 'RACDS',
+        wadoUriRoot: 'https://racds-dzcyacf7dwa2f5aj.southafricanorth-01.azurewebsites.net/wadors',
+        qidoRoot: 'https://racds-dzcyacf7dwa2f5aj.southafricanorth-01.azurewebsites.net/qido',
+        wadoRoot: 'https://racds-dzcyacf7dwa2f5aj.southafricanorth-01.azurewebsites.net/wadors',
+        qidoSupportsIncludeField: true,
+        imageRendering: 'wadors',
+        thumbnailRendering: 'wadors',
+        enableStudyLazyLoad: true,
+        supportsFuzzyMatching: false,
+        bulkDataURI: {
+          enabled: false,
+          relativeResolution: 'studies',
+          transform: url => url.replace('/pixeldata.mp4', '/rendered'),
+        },
+        omitQuotationForMultipartRequest: true,
+      },
+    },
 
     // The following data sources are intentionally NOT enabled in the secure
     // default because they broaden the attack surface of a default deployment.
